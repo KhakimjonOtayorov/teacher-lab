@@ -1,22 +1,22 @@
 # DARS LAB — product scope v1
 
 ## Product direction
-A multi-tenant, AI-assisted pedagogical workspace for educators and education organizations in Uzbekistan. Teachers remain the authors and approvers of lesson content; AI acts as a co-design assistant.
+A multi-tenant, AI-assisted pedagogical workspace for educators and education organizations in Uzbekistan. Teachers remain authors and approvers of lesson content; AI acts as a co-design assistant.
 
-## Account and organization model
-- Every person has an individual account and personal workspace.
+## Accounts and sign-in
+- Registration supports email, phone number, or both; at least one verified contact is required for production activation.
+- Login supports either email or phone number plus password.
+- Each person has an individual account and personal workspace.
+- Email and phone verification must be delivered through real providers before production launch.
 - A person may belong to one or more education organizations.
-- Organization membership is separate from the account and carries a role and approval status.
-- Self-registration grants a personal teacher workspace by default.
-- Creating an organization creates its creator as organization administrator.
-- Joining an existing organization requires an approval workflow.
-- Super-administrator is a platform-level role, not a role a user can choose during registration.
 
-## Roles
-- super_admin: platform-wide administration.
-- org_admin: administration limited to their organization.
-- methodist: review and methodological feedback within authorized organization scope.
-- teacher: own lessons and resources; organization content only where explicitly permitted.
+## Organization and roles
+- Organization membership is separate from the account and carries a role and approval status.
+- Self-registration creates a personal teacher workspace by default.
+- Creating an organization makes its creator its initial organization administrator.
+- Joining an existing organization requires approval.
+- Super-administrator is platform-level and cannot be selected during public registration.
+- Roles: super_admin, org_admin, methodist, teacher.
 
 ## Organization categories
 preschool, general_school, specialized_school, vocational, higher_education, supplementary, other.
@@ -25,14 +25,16 @@ preschool, general_school, specialized_school, vocational, higher_education, sup
 Dashboard; AI Lesson Studio; Lesson Planner; Curriculum; Assessment Lab; Content Studio; Methodology Lab; Lesson Analytics; Personal Library; Organization Workspace; Administration.
 
 ## MVP acceptance criteria
-1. A user can register, log in and view their own profile.
-2. A teacher can create a personal lesson and save/edit/delete it.
-3. A teacher can create a resource, assessment sample and reflection.
-4. A user can create an organization and becomes its initial organization administrator.
-5. A user can request membership in an existing organization; request remains pending until approved.
-6. Organization data is scoped by organization membership and role.
-7. A user can export their personal data.
-8. AI endpoints must call a server-side provider integration; API keys must never be exposed in browser code.
+1. Register with email, phone, or both.
+2. Log in with email or phone and password.
+3. Verify email/phone through configured delivery providers.
+4. View personal profile and personal workspace.
+5. Create, edit, save and delete lessons.
+6. Create resources, assessment samples and reflections.
+7. Create organizations and make creator organization administrator.
+8. Request membership in an existing organization; request remains pending until approved.
+9. Enforce organization-level data isolation and role permissions.
+10. Export personal data.
 
 ## Not yet implemented
-Email verification and recovery; membership approval/rejection endpoints; super-admin provisioning; granular permissions; production migrations; audit trail; AI provider; curriculum retrieval; cloud deployment; backups; monitoring and automated tests.
+Real SMS/email delivery; password recovery; refresh-token rotation; membership approval/rejection endpoints; super-admin provisioning; granular permissions; production database migration run; AI provider; curriculum retrieval; cloud deployment; backups; monitoring and automated tests.

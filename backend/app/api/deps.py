@@ -21,3 +21,14 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
     if user is None or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Foydalanuvchi topilmadi yoki faol emas.")
     return user
+
+
+def get_super_admin(user: User = Depends(get_current_user)) -> User:
+    allowed = {
+        item.strip().lower()
+        for item in settings.super_admin_emails.split(",")
+        if item.strip()
+    }
+    if not user.email or not user.is_email_verified or user.email.lower() not in allowed:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Super Admin huquqi talab qilinadi.")
+    return user

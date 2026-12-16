@@ -11,6 +11,8 @@ FastAPI backend for a multi-tenant education platform.
 - Six-digit verification codes, ten-minute expiry and five-attempt verification limit.
 - PostgreSQL models for users, organizations, memberships and verification codes.
 - Organization creation and membership request endpoints.
+- Super Admin monitoring API for platform overview, users, organizations, provider configuration and notification delivery logs.
+- Super Admin access restricted to verified email addresses listed in `SUPER_ADMIN_EMAILS`.
 - Alembic migration environment.
 
 ## Provider configuration
@@ -35,6 +37,17 @@ The code uses PlayMobile HTTP API Basic authentication and its `messages` JSON p
 4. From this directory run `alembic revision --autogenerate -m "initial schema"`, inspect the generated migration, then `alembic upgrade head`.
 5. Run `uvicorn app.main:app --reload`.
 6. API docs: `/docs`.
+
+## Super Admin API
+Configure `SUPER_ADMIN_EMAILS` as a comma-separated allowlist of verified administrator email addresses. A listed address must register and verify its email before it can access these endpoints. Do not expose this allowlist to the public client.
+
+- `GET /api/v1/admin/overview`: platform counters and last-30-day SMS/email send attempts.
+- `GET /api/v1/admin/providers`: reports whether provider credentials are configured; does not test live delivery.
+- `GET /api/v1/admin/notifications`: paginated, masked SMS/email operation logs; supports `channel` and `status` filters.
+- `GET /api/v1/admin/users`: paginated user list with optional `q` search.
+- `GET /api/v1/admin/organizations`: paginated organization list.
+
+All `/admin/*` routes require a valid bearer token and Super Admin allowlist match.
 
 ## Registration API
 - `POST /api/v1/auth/register`: `full_name`, `password`, and at least one of `email` or `phone`.

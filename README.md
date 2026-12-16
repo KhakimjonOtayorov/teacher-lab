@@ -1,0 +1,2 @@
+# teacher-lab
+darsni rejalashtirish

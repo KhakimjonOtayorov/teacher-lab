@@ -47,6 +47,17 @@ body{font-size:15px;background:var(--bg);font-family:Inter,"Segoe UI",system-ui,
 .item{align-items:center}
 .pill{background:#e8f0e9;color:#245c4b}
 @media(max-width:560px){.hero{padding:25px 22px}.hero h2{font-size:23px}.hero p{font-size:14px}.head h1{font-size:27px}}
+
+.lesson-editor{padding:26px!important}
+.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.editor-top h3{font-size:22px!important;margin:5px 0!important}
+.editor-top p,.hint{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.editor-section{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.step-no{width:34px;height:34px;border-radius:10px;background:#e8f0e9;color:#245c4b;display:grid;place-items:center;font-weight:800;font-size:13px}
+.editor-fields h3{font-size:17px!important;margin:0 0 5px!important}
+.editor-fields textarea{min-height:94px;font-size:14px;line-height:1.6}
+.editor-actions{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-top:20px}
+@media(max-width:560px){.lesson-editor{padding:16px!important}.editor-top{display:block}.editor-top .pill{display:inline-block;margin-top:8px}.editor-section{grid-template-columns:32px minmax(0,1fr);gap:9px}.step-no{width:29px;height:29px}.editor-actions{display:block}.editor-actions .actions{margin-top:12px}}
 </style></head><body><div class="app"><aside class="side"><div class="brand"><div class="mark">D</div><div><b>DARS LAB</b><small>INTELLIGENT TEACHING</small></div></div>
 <div><div class="group-label">ISH MAYDONI</div><nav class="nav"><button class="active" data-page="home">⌂ <span>Bosh sahifa</span></button><button data-page="studio">◇ <span>Dars yaratish studiyasi</span></button><button data-page="lessons">▤ <span>Darslarim</span></button><button data-page="planner">▦ <span>Dars rejalari</span></button></nav></div>
 <div><div class="group-label">PEDAGOGIK LAB</div><nav class="nav"><button data-page="assessment">✓ <span>Baholash vositalari</span></button><button data-page="resources">▧ <span>O‘quv materiallari</span></button><button data-page="analytics">⌁ <span>Tahlil va refleksiya</span></button><button data-page="settings">⚙ <span>Sozlamalar va ma’lumotlar</span></button></nav></div></aside>
@@ -62,10 +73,51 @@ body{font-size:15px;background:var(--bg);font-family:Inter,"Segoe UI",system-ui,
 </div></main></div><div class="toast" id="toast"></div>
 <script>
 const K='darslab_mvp_v1';let db=load();let currentDraft=null;function load(){try{return JSON.parse(localStorage.getItem(K))||{lessons:[],plans:[],assessments:[],resources:[],reflections:[]}}catch{return{lessons:[],plans:[],assessments:[],resources:[],reflections:[]}}}function persist(){localStorage.setItem(K,JSON.stringify(db));renderAll()}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2600)}const names={home:'Bosh sahifa',studio:'Dars yaratish studiyasi',lessons:'Darslarim',planner:'Dars rejalari',assessment:'Baholash vositalari',resources:'O‘quv materiallari',analytics:'Tahlil va refleksiya',settings:'Sozlamalar'};function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.getElementById('crumb').textContent=names[id];window.scrollTo(0,0)}document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>go(x.dataset.page));
-function buildLesson(){let subject=document.getElementById('subject').value.trim(),grade=document.getElementById('grade').value.trim(),topic=document.getElementById('topic').value.trim();if(!subject||!grade||!topic)return toast('Fan, sinf/kurs va mavzuni kiriting.');let mins=parseInt(document.getElementById('duration').value),t=[Math.round(mins*.1),Math.round(mins*.15),Math.round(mins*.25),Math.round(mins*.35)];t.push(mins-t.reduce((a,b)=>a+b,0));let l={id:crypto.randomUUID(),edu:document.getElementById('edu').value,subject,grade,topic,duration:document.getElementById('duration').value,approach:document.getElementById('approach').value,level:document.getElementById('level').value,needs:document.getElementById('needs').value,goals:topic+' bo‘yicha asosiy tushunchalarni izohlash va bilimni amaliy vaziyatda qo‘llash.',stages:[['Motivatsiya va maqsad',t[0]],['Avvalgi bilimlarni faollashtirish',t[1]],['Yangi bilimni o‘zlashtirish',t[2]],['Amaliy faoliyat',t[3]],['Mustahkamlash va refleksiya',t[4]]],created:new Date().toISOString()};currentDraft=l;showEditor(l);toast('Dars loyihasi yaratildi. Matnlarni tahrirlab saqlashingiz mumkin.')}
-function showEditor(l){document.getElementById('lessonEditor').innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3>2. Dars loyihasini tahrirlash</h3><span class="pill">Qoralama</span></div><div class="field"><label>Dars maqsadi</label><textarea id="editGoal">'+esc(l.goals)+'</textarea></div><div class="field"><label>Dars bosqichlari (har bir qatorda nomi | daqiqa)</label><textarea id="editStages">'+l.stages.map(s=>esc(s[0])+' | '+s[1]).join('\n')+'</textarea></div><div class="field"><label>Metodik izoh / qo‘shimcha talab</label><textarea id="editNote">'+esc(l.needs)+'</textarea></div><div class="actions"><button class="btn" onclick="saveLesson()">Darsni saqlash</button><button onclick="printLesson()">Chop etish / PDF</button></div></div>'}
-function saveLesson(){if(!currentDraft)return;currentDraft.goals=document.getElementById('editGoal').value;currentDraft.stages=document.getElementById('editStages').value.split('\n').map(x=>{let p=x.split('|');return[(p[0]||'').trim(),(p[1]||'').trim()]});currentDraft.needs=document.getElementById('editNote').value;let i=db.lessons.findIndex(x=>x.id===currentDraft.id);if(i>=0)db.lessons[i]=currentDraft;else db.lessons.unshift(currentDraft);persist();toast('Dars brauzerda saqlandi.')}
-function printLesson(){if(!currentDraft)return;let l=currentDraft;let w=window.open('','_blank');w.document.write('<html><meta charset="utf-8"><title>'+esc(l.topic)+'</title><body style="font:15px Arial;max-width:850px;margin:40px auto;line-height:1.6"><h1>'+esc(l.topic)+'</h1><p>'+esc(l.edu)+' · '+esc(l.subject)+' · '+esc(l.grade)+' · '+esc(l.duration)+'</p><h2>Dars maqsadi</h2><p>'+esc(document.getElementById('editGoal').value)+'</p><h2>Dars bosqichlari</h2><ol>'+document.getElementById('editStages').value.split('\n').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h2>Metodik izoh</h2><p>'+esc(document.getElementById('editNote').value)+'</p><script>window.print()<\/script></body></html>');w.document.close()}
+function buildLesson(){
+let subject=document.getElementById('subject').value.trim(),grade=document.getElementById('grade').value.trim(),topic=document.getElementById('topic').value.trim();
+if(!subject||!grade||!topic)return toast('Fan, sinf/kurs va mavzuni kiriting.');
+let mins=parseInt(document.getElementById('duration').value),t=[Math.round(mins*.1),Math.round(mins*.15),Math.round(mins*.25),Math.round(mins*.35)];t.push(mins-t.reduce((a,b)=>a+b,0));
+let l={id:crypto.randomUUID(),edu:document.getElementById('edu').value,subject,grade,topic,duration:document.getElementById('duration').value,approach:document.getElementById('approach').value,level:document.getElementById('level').value,needs:document.getElementById('needs').value,goals:topic+' bo‘yicha asosiy tushunchalarni izohlash va bilimni amaliy vaziyatda qo‘llash.',outcomes:['Mavzuga oid asosiy tushunchalarni izohlaydi.','O‘rgangan bilimlarini amaliy vaziyatda qo‘llaydi.','O‘z fikri va yechimini dalillar bilan asoslaydi.'],stages:[['Motivatsiya va maqsad',t[0]],['Avvalgi bilimlarni faollashtirish',t[1]],['Yangi bilimni o‘zlashtirish',t[2]],['Amaliy faoliyat',t[3]],['Mustahkamlash va refleksiya',t[4]]],activities:'Muammoli savol, juftlikda muhokama, amaliy topshiriq va yakuniy refleksiya.',assessment:'Kuzatish, og‘zaki savol-javob va amaliy topshiriq natijasi asosida baholash.',criteria:['Tushunchani to‘g‘ri izohlaydi.','Bilimni topshiriqda qo‘llaydi.','Javobini asoslaydi.'],created:new Date().toISOString(),status:'draft'};
+currentDraft=l;showEditor(l);toast('Dars loyihasi yaratildi. Har bir bo‘limni tekshirib, tahrirlashingiz mumkin.');
+}
+function showEditor(l){
+let stages=(l.stages||[]).map(x=>x[0]+' | '+x[1]).join('\n'),outcomes=(l.outcomes||[]).join('\n'),criteria=(l.criteria||[]).join('\n');
+let html='<div class="panel lesson-editor"><div class="editor-top"><div><div class="eyebrow">DARS ISHLANMASI</div><h3>'+esc(l.topic)+'</h3><p>'+esc(l.edu)+' · '+esc(l.subject)+' · '+esc(l.grade)+' · '+esc(l.duration)+'</p></div><span class="pill">Tahrirlanadigan qoralama</span></div>';
+const section=(n,title,hint,id,value)=>'<div class="editor-section"><div class="step-no">'+n+'</div><div class="editor-fields"><h3>'+title+'</h3><p class="hint">'+hint+'</p><textarea id="'+id+'">'+esc(value||'')+'</textarea></div></div>';
+html+=section('01','O‘quv maqsadi','Dars yakunida o‘quvchi nimani bilishi yoki bajara olishi kerak?','editGoal',l.goals);
+html+=section('02','Kutilayotgan natijalar','Har bir natijani alohida qatorda yozing. Natijalar kuzatiladigan va tekshiriladigan bo‘lsin.','editOutcomes',outcomes);
+html+=section('03','Dars bosqichlari va vaqt taqsimoti','Har bir qatorda: bosqich nomi | daqiqa. Umumiy vaqt '+esc(l.duration)+'ga mos bo‘lishi kerak.','editStages',stages);
+html+=section('04','O‘qitish metodlari va faoliyatlar','O‘qituvchi va o‘quvchi bajaradigan asosiy faoliyatlarni yozing.','editActivities',l.activities);
+html+=section('05','Baholash usuli','O‘quv natijalariga erishilganini qanday aniqlaysiz?','editAssessment',l.assessment);
+html+=section('06','Baholash mezonlari','Har bir mezonni alohida qatorda kiriting.','editCriteria',criteria);
+html+=section('07','Metodik izoh va qo‘shimcha talablar','Darsni tashkil etish uchun zarur izohlar.','editNote',l.needs);
+html+='<div class="editor-actions"><span class="hint">O‘zgarishlar saqlash tugmasi bosilgandan keyin brauzerda saqlanadi.</span><div class="actions"><button class="btn secondary" onclick="printLesson()">Chop etish / PDF</button><button class="btn" onclick="saveLesson()">Darsni saqlash</button></div></div></div>';
+document.getElementById('lessonEditor').innerHTML=html;
+}
+function saveLesson(){
+if(!currentDraft)return;
+currentDraft.goals=document.getElementById('editGoal').value;
+currentDraft.outcomes=document.getElementById('editOutcomes').value.split('\n').map(x=>x.trim()).filter(Boolean);
+currentDraft.stages=document.getElementById('editStages').value.split('\n').filter(Boolean).map(x=>{let p=x.split('|');return[(p[0]||'').trim(),(p[1]||'').trim()]});
+currentDraft.activities=document.getElementById('editActivities').value;
+currentDraft.assessment=document.getElementById('editAssessment').value;
+currentDraft.criteria=document.getElementById('editCriteria').value.split('\n').map(x=>x.trim()).filter(Boolean);
+currentDraft.needs=document.getElementById('editNote').value;
+currentDraft.updated=new Date().toISOString();currentDraft.status='saved';
+let i=db.lessons.findIndex(x=>x.id===currentDraft.id);if(i>=0)db.lessons[i]=currentDraft;else db.lessons.unshift(currentDraft);
+persist();showEditor(currentDraft);toast('Dars ishlanmasi saqlandi.');
+}
+function printLesson(){
+if(!currentDraft)return;
+let l=currentDraft,goal=document.getElementById('editGoal').value;
+let outcomes=document.getElementById('editOutcomes').value.split('\n').filter(Boolean),stages=document.getElementById('editStages').value.split('\n').filter(Boolean);
+let activities=document.getElementById('editActivities').value,assessment=document.getElementById('editAssessment').value;
+let criteria=document.getElementById('editCriteria').value.split('\n').filter(Boolean),note=document.getElementById('editNote').value;
+let w=window.open('','_blank');if(!w)return toast('Chop etish oynasi ochilmadi. Brauzer popup ruxsatini tekshiring.');
+let list=(a)=>a.map(x=>'<li>'+esc(x)+'</li>').join('');
+let html='<html><meta charset="utf-8"><title>'+esc(l.topic)+'</title><body style="font:15px Arial;max-width:850px;margin:40px auto;line-height:1.65;color:#17251f"><h1>'+esc(l.topic)+'</h1><p>'+esc(l.edu)+' · '+esc(l.subject)+' · '+esc(l.grade)+' · '+esc(l.duration)+'</p><h2>1. O‘quv maqsadi</h2><p>'+esc(goal)+'</p><h2>2. Kutilayotgan natijalar</h2><ul>'+list(outcomes)+'</ul><h2>3. Dars bosqichlari</h2><ol>'+list(stages)+'</ol><h2>4. Metodlar va faoliyatlar</h2><p>'+esc(activities)+'</p><h2>5. Baholash usuli</h2><p>'+esc(assessment)+'</p><h2>6. Baholash mezonlari</h2><ul>'+list(criteria)+'</ul><h2>7. Metodik izoh</h2><p>'+esc(note)+'</p><script>window.print()<\/script></body></html>';
+w.document.write(html);w.document.close();
+}
 function chatSend(){let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let c=document.getElementById('chat');c.innerHTML+='<div class="bubble user">'+esc(v)+'</div><div class="bubble">Fikringiz qayd etildi. Hozirgi MVP AI serveriga ulanmagan; bu xabar avtomatik generativ javob olmaydi. Keyingi bosqichda xavfsiz backend orqali AI modeli ulanadi.</div>';i.value='';c.scrollTop=c.scrollHeight}
 function addPlan(){let d=document.getElementById('planDate').value,t=document.getElementById('planTitle').value.trim();if(!d||!t)return toast('Sana va vazifani kiriting.');db.plans.push({id:crypto.randomUUID(),date:d,title:t});persist();document.getElementById('planTitle').value='';toast('Reja saqlandi.')}
 function makeAssessment(){let topic=document.getElementById('assTopic').value.trim(),type=document.getElementById('assType').value;if(!topic)return toast('Mavzuni kiriting.');let a={id:crypto.randomUUID(),topic,type,questions:['Asosiy tushunchani o‘z so‘zingiz bilan izohlang.','Mavzu bo‘yicha berilgan vaziyatni tahlil qiling.','O‘z yechimingizni dalil bilan asoslang.'],date:new Date().toISOString()};db.assessments.unshift(a);persist();document.getElementById('assOutput').innerHTML='<div class="item"><div><b>'+esc(type)+' — '+esc(topic)+'</b><small>'+a.questions.map((q,i)=>(i+1)+'. '+esc(q)).join('<br>')+'</small></div><span class="pill">Namuna</span></div>';toast('Baholash namunasi saqlandi.')}

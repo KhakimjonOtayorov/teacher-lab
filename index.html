@@ -58,6 +58,86 @@ body{font-size:15px;background:var(--bg);font-family:Inter,"Segoe UI",system-ui,
 .editor-fields textarea{min-height:94px;font-size:14px;line-height:1.6}
 .editor-actions{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-top:20px}
 @media(max-width:560px){.lesson-editor{padding:16px!important}.editor-top{display:block}.editor-top .pill{display:inline-block;margin-top:8px}.editor-section{grid-template-columns:32px minmax(0,1fr);gap:9px}.step-no{width:29px;height:29px}.editor-actions{display:block}.editor-actions .actions{margin-top:12px}}
+
+/* DARS LAB visual polish v5 — refined green workspace */
+:root{
+ --bg:#f1f5f1;--card:#fff;--ink:#172a22;--muted:#718078;--line:#e1e9e2;
+ --blue:#245c4b;--violet:#668b73;--soft:#e8f1e9;--green:#287a58;
+ --shadow:0 10px 30px rgba(26,55,39,.055);
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 82% 0%,#e7f0e8 0,transparent 34%),var(--bg);color:var(--ink)}
+.app{grid-template-columns:290px minmax(0,1fr)}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:30px 19px 24px;background:rgba(251,253,250,.94);border-right:1px solid #dce6dd;gap:34px}
+.brand{padding:0 10px 22px;border-bottom:1px solid #e6ece6}
+.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#245c4b,#3c8062);box-shadow:0 7px 16px rgba(36,92,75,.18)}
+.brand b{font-size:20px;letter-spacing:-.7px;color:#193c30}
+.brand small{font-size:9px;letter-spacing:1.6px;color:#819087;margin-top:3px}
+.group-label{font-size:10px;letter-spacing:1.35px;color:#829087;padding:0 12px 11px}
+.nav{gap:7px}
+.nav button{position:relative;display:flex;align-items:center;gap:11px;min-height:44px;padding:12px 14px;border:1px solid transparent;border-radius:12px;font-size:13px;color:#52645a;transition:background .18s,border-color .18s,transform .18s}
+.nav button:hover{background:#f0f5f0;border-color:#e4ece4;color:#245c4b;transform:translateX(2px)}
+.nav button.active{background:linear-gradient(100deg,#e5efe6,#f0f5f0);border-color:#dce9dd;color:#245c4b;font-weight:750}
+.nav button.active:before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:4px;background:#36765a}
+.top{height:76px;padding:0 clamp(22px,3vw,48px);background:rgba(255,255,255,.82);border-bottom-color:#e3eae3}
+.top small{font-size:12px;color:#819087}
+.top small b{color:#294b3b}
+.status{font-size:11px;letter-spacing:.1px;color:#286248;background:#e8f2e9;border:1px solid #dceadd;padding:9px 14px}
+.content{max-width:1580px;padding:clamp(24px,3vw,46px) clamp(22px,3.2vw,52px) 70px}
+.head{margin-bottom:28px}
+.eyebrow{color:#557d63;font-size:10px;letter-spacing:1.6px}
+.head h1{font-size:clamp(27px,2.1vw,35px);letter-spacing:-1.25px;color:#18372b}
+.head p{font-size:14px;color:#748279}
+.btn{background:linear-gradient(135deg,#245c4b,#34745a);border:1px solid #245c4b;box-shadow:0 5px 12px rgba(36,92,75,.12);font-size:13px;transition:transform .18s,box-shadow .18s,filter .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(36,92,75,.17);filter:brightness(1.04)}
+.btn.secondary{box-shadow:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(112deg,#173d32 0%,#245c4b 58%,#527b60 100%);padding:clamp(28px,3vw,42px);box-shadow:0 14px 32px rgba(28,67,48,.12)}
+.hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-95px;top:-175px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}
+.hero h2{font-size:clamp(23px,2vw,30px);letter-spacing:-.7px}
+.hero p{max-width:720px;color:#e0ece4}
+.hero .btn{box-shadow:none;border:0}
+.stats{gap:15px;margin:18px 0}
+.stat,.panel{border:1px solid #e1e9e2;border-radius:17px;background:rgba(255,255,255,.94);box-shadow:0 5px 18px rgba(24,49,37,.035);transition:box-shadow .2s,border-color .2s,transform .2s}
+.stat:hover{transform:translateY(-2px);border-color:#d1e1d4;box-shadow:0 10px 22px rgba(24,49,37,.07)}
+.stat small{font-size:11px;color:#7b8980}
+.stat strong{font-size:32px;color:#214c39;letter-spacing:-1px}
+.panel{padding:clamp(18px,1.7vw,25px)}
+.panel h3{font-size:15px;color:#203d30;letter-spacing:-.2px}
+.quick{gap:12px}
+.quick button{position:relative;min-height:104px;padding:18px 19px;border:1px solid #e2eae3;border-radius:13px;background:linear-gradient(145deg,#fff,#fbfdfb);transition:transform .18s,border-color .18s,box-shadow .18s}
+.quick button:hover{transform:translateY(-2px);border-color:#bcd2c1;box-shadow:0 8px 18px rgba(36,92,75,.07)}
+.quick b{font-size:13px;color:#244735}
+.quick small{font-size:11px;color:#7a887f}
+.field label{font-size:12px;color:#40594a}
+.field input,.field select,.field textarea{border-color:#dce6dd;background:#fcfefc;border-radius:11px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(49,112,76,.12);border-color:#80a68a}
+.item{border-color:#e4ebe4;border-radius:12px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.item:hover{border-color:#cbdccd;box-shadow:0 5px 14px rgba(36,75,49,.05)}
+.actions button{border-color:#dfe8e0;color:#45604e;background:#fbfdfb;transition:background .16s,border-color .16s}
+.actions button:hover{background:#edf5ee;border-color:#c5d9c8;color:#245c4b}
+.pill{background:#e9f2ea;color:#2b6547}
+.empty{color:#89958d}
+.toast{box-shadow:0 12px 30px rgba(18,43,29,.2)}
+@media(max-width:900px){
+ .app{grid-template-columns:82px minmax(0,1fr)}
+ .side{position:sticky;height:100vh;padding:20px 8px}
+ .nav button{justify-content:center;border-radius:11px}
+ .nav button.active:before{left:0}
+}
+@media(max-width:560px){
+ .app{display:block}
+ .side{position:relative;height:auto;overflow:visible;background:#fbfdfb;border-bottom:1px solid #dfe8e0}
+ .brand{border:0;padding-bottom:8px}
+ .side nav{display:flex;gap:6px}
+ .nav button{min-height:38px}
+ .top{height:58px}
+ .content{padding:22px 14px 45px}
+ .hero{border-radius:15px}
+ .stats{gap:8px}
+ .stat{border-radius:13px}
+ .panel{border-radius:14px}
+}
+
 </style></head><body><div class="app"><aside class="side"><div class="brand"><div class="mark">D</div><div><b>DARS LAB</b><small>INTELLIGENT TEACHING</small></div></div>
 <div><div class="group-label">ISH MAYDONI</div><nav class="nav"><button class="active" data-page="home">⌂ <span>Bosh sahifa</span></button><button data-page="studio">◇ <span>Dars yaratish studiyasi</span></button><button data-page="lessons">▤ <span>Darslarim</span></button><button data-page="planner">▦ <span>Dars rejalari</span></button></nav></div>
 <div><div class="group-label">PEDAGOGIK LAB</div><nav class="nav"><button data-page="assessment">✓ <span>Baholash vositalari</span></button><button data-page="resources">▧ <span>O‘quv materiallari</span></button><button data-page="analytics">⌁ <span>Tahlil va refleksiya</span></button><button data-page="settings">⚙ <span>Sozlamalar va ma’lumotlar</span></button></nav></div></aside>

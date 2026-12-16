@@ -81,10 +81,7 @@ let l={id:crypto.randomUUID(),edu:document.getElementById('edu').value,subject,g
 currentDraft=l;showEditor(l);toast('Dars loyihasi yaratildi. Har bir bo‘limni tekshirib, tahrirlashingiz mumkin.');
 }
 function showEditor(l){
-let stages=(l.stages||[]).map(x=>x[0]+' | '+x[1]).join('
-'),outcomes=(l.outcomes||[]).join('
-'),criteria=(l.criteria||[]).join('
-');
+let stages=(l.stages||[]).map(x=>x[0]+' | '+x[1]).join('\n'),outcomes=(l.outcomes||[]).join('\n'),criteria=(l.criteria||[]).join('\n');
 let html='<div class="panel lesson-editor"><div class="editor-top"><div><div class="eyebrow">DARS ISHLANMASI</div><h3>'+esc(l.topic)+'</h3><p>'+esc(l.edu)+' · '+esc(l.subject)+' · '+esc(l.grade)+' · '+esc(l.duration)+'</p></div><span class="pill">Tahrirlanadigan qoralama</span></div>';
 const section=(n,title,hint,id,value)=>'<div class="editor-section"><div class="step-no">'+n+'</div><div class="editor-fields"><h3>'+title+'</h3><p class="hint">'+hint+'</p><textarea id="'+id+'">'+esc(value||'')+'</textarea></div></div>';
 html+=section('01','O‘quv maqsadi','Dars yakunida o‘quvchi nimani bilishi yoki bajara olishi kerak?','editGoal',l.goals);
@@ -100,14 +97,11 @@ document.getElementById('lessonEditor').innerHTML=html;
 function saveLesson(){
 if(!currentDraft)return;
 currentDraft.goals=document.getElementById('editGoal').value;
-currentDraft.outcomes=document.getElementById('editOutcomes').value.split('
-').map(x=>x.trim()).filter(Boolean);
-currentDraft.stages=document.getElementById('editStages').value.split('
-').filter(Boolean).map(x=>{let p=x.split('|');return[(p[0]||'').trim(),(p[1]||'').trim()]});
+currentDraft.outcomes=document.getElementById('editOutcomes').value.split('\n').map(x=>x.trim()).filter(Boolean);
+currentDraft.stages=document.getElementById('editStages').value.split('\n').filter(Boolean).map(x=>{let p=x.split('|');return[(p[0]||'').trim(),(p[1]||'').trim()]});
 currentDraft.activities=document.getElementById('editActivities').value;
 currentDraft.assessment=document.getElementById('editAssessment').value;
-currentDraft.criteria=document.getElementById('editCriteria').value.split('
-').map(x=>x.trim()).filter(Boolean);
+currentDraft.criteria=document.getElementById('editCriteria').value.split('\n').map(x=>x.trim()).filter(Boolean);
 currentDraft.needs=document.getElementById('editNote').value;
 currentDraft.updated=new Date().toISOString();currentDraft.status='saved';
 let i=db.lessons.findIndex(x=>x.id===currentDraft.id);if(i>=0)db.lessons[i]=currentDraft;else db.lessons.unshift(currentDraft);
@@ -116,12 +110,9 @@ persist();showEditor(currentDraft);toast('Dars ishlanmasi saqlandi.');
 function printLesson(){
 if(!currentDraft)return;
 let l=currentDraft,goal=document.getElementById('editGoal').value;
-let outcomes=document.getElementById('editOutcomes').value.split('
-').filter(Boolean),stages=document.getElementById('editStages').value.split('
-').filter(Boolean);
+let outcomes=document.getElementById('editOutcomes').value.split('\n').filter(Boolean),stages=document.getElementById('editStages').value.split('\n').filter(Boolean);
 let activities=document.getElementById('editActivities').value,assessment=document.getElementById('editAssessment').value;
-let criteria=document.getElementById('editCriteria').value.split('
-').filter(Boolean),note=document.getElementById('editNote').value;
+let criteria=document.getElementById('editCriteria').value.split('\n').filter(Boolean),note=document.getElementById('editNote').value;
 let w=window.open('','_blank');if(!w)return toast('Chop etish oynasi ochilmadi. Brauzer popup ruxsatini tekshiring.');
 let list=(a)=>a.map(x=>'<li>'+esc(x)+'</li>').join('');
 let html='<html><meta charset="utf-8"><title>'+esc(l.topic)+'</title><body style="font:15px Arial;max-width:850px;margin:40px auto;line-height:1.65;color:#17251f"><h1>'+esc(l.topic)+'</h1><p>'+esc(l.edu)+' · '+esc(l.subject)+' · '+esc(l.grade)+' · '+esc(l.duration)+'</p><h2>1. O‘quv maqsadi</h2><p>'+esc(goal)+'</p><h2>2. Kutilayotgan natijalar</h2><ul>'+list(outcomes)+'</ul><h2>3. Dars bosqichlari</h2><ol>'+list(stages)+'</ol><h2>4. Metodlar va faoliyatlar</h2><p>'+esc(activities)+'</p><h2>5. Baholash usuli</h2><p>'+esc(assessment)+'</p><h2>6. Baholash mezonlari</h2><ul>'+list(criteria)+'</ul><h2>7. Metodik izoh</h2><p>'+esc(note)+'</p><script>window.print()<\/script></body></html>';
@@ -130,10 +121,10 @@ w.document.write(html);w.document.close();
 function chatSend(){let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let c=document.getElementById('chat');c.innerHTML+='<div class="bubble user">'+esc(v)+'</div><div class="bubble">Fikringiz qayd etildi. Hozirgi MVP AI serveriga ulanmagan; bu xabar avtomatik generativ javob olmaydi. Keyingi bosqichda xavfsiz backend orqali AI modeli ulanadi.</div>';i.value='';c.scrollTop=c.scrollHeight}
 function addPlan(){let d=document.getElementById('planDate').value,t=document.getElementById('planTitle').value.trim();if(!d||!t)return toast('Sana va vazifani kiriting.');db.plans.push({id:crypto.randomUUID(),date:d,title:t});persist();document.getElementById('planTitle').value='';toast('Reja saqlandi.')}
 function makeAssessment(){let topic=document.getElementById('assTopic').value.trim(),type=document.getElementById('assType').value;if(!topic)return toast('Mavzuni kiriting.');let a={id:crypto.randomUUID(),topic,type,questions:['Asosiy tushunchani o‘z so‘zingiz bilan izohlang.','Mavzu bo‘yicha berilgan vaziyatni tahlil qiling.','O‘z yechimingizni dalil bilan asoslang.'],date:new Date().toISOString()};db.assessments.unshift(a);persist();document.getElementById('assOutput').innerHTML='<div class="item"><div><b>'+esc(type)+' — '+esc(topic)+'</b><small>'+a.questions.map((q,i)=>(i+1)+'. '+esc(q)).join('<br>')+'</small></div><span class="pill">Namuna</span></div>';toast('Baholash namunasi saqlandi.')}
-function addResource(){let title=document.getElementById('resTitle').value.trim();if(!title)return toast('Material nomini kiriting.');db.resources.unshift({id:crypto.randomUUID(),title,url:document.getElementById('resUrl').value.trim(),note:document.getElementById('resNote').value.trim()});persist();document.getElementById('resTitle').value='';document.getElementById('resUrl').value='';document.getElementById('resNote').value='';toast('Material saqlandi.')}
+function addResource(){let title=document.getElementById('resTitle').value.trim(),url=document.getElementById('resUrl').value.trim();if(!title)return toast('Material nomini kiriting.');if(url&&!safeUrl(url))return toast('Havola http:// yoki https:// bilan boshlanishi kerak.');db.resources.unshift({id:crypto.randomUUID(),title,url,note:document.getElementById('resNote').value.trim(),date:new Date().toISOString()});persist();document.getElementById('resTitle').value='';document.getElementById('resUrl').value='';document.getElementById('resNote').value='';toast('Material saqlandi.')}
 function saveReflection(){let topic=document.getElementById('refTopic').value.trim();if(!topic)return toast('Dars mavzusini kiriting.');db.reflections.unshift({id:crypto.randomUUID(),topic,good:document.getElementById('refGood').value,improve:document.getElementById('refImprove').value,next:document.getElementById('refNext').value,date:new Date().toISOString()});persist();toast('Refleksiya saqlandi.')}
-function removeItem(type,id){if(!confirm('Ushbu yozuvni o‘chirasizmi?'))return;db[type]=db[type].filter(x=>x.id!==id);persist()}
-function renderList(id,arr,kind){let e=document.getElementById(id);if(!arr.length){e.innerHTML='<div class="empty">Hozircha ma’lumot yo‘q.</div>';return}e.className='list';e.innerHTML=arr.map(x=>'<div class="item"><div><b>'+esc(x.topic||x.title)+'</b><small>'+esc(x.subject||x.type||x.date||x.note||'')+'</small></div><div class="actions">'+(kind==='lessons'?'<button onclick="openLesson(\''+x.id+'\')">Ochish</button><button onclick="exportOne(\''+x.id+'\')">JSON</button>':'')+'<button onclick="removeItem(\''+kind+'\',\''+x.id+'\')">O‘chirish</button></div></div>').join('')}
+function safeUrl(v){try{let u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}\nfunction editPlan(id){let p=db.plans.find(x=>x.id===id);if(!p)return;let title=prompt('Vazifa nomi:',p.title);if(title===null)return;if(!title.trim())return toast('Vazifa nomi bo‘sh bo‘lmasin.');let date=prompt('Sana (YYYY-MM-DD):',p.date);if(date===null)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return toast('Sanani YYYY-MM-DD shaklida kiriting.');p.title=title.trim();p.date=date;persist();toast('Reja yangilandi.')}\nfunction openResource(id){let x=db.resources.find(r=>r.id===id);if(!x||!safeUrl(x.url))return toast('Havola to‘g‘ri kiritilmagan.');window.open(x.url,'_blank','noopener')}\nfunction copyResource(id){let x=db.resources.find(r=>r.id===id);if(!x||!x.url)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x.url).then(()=>toast('Havola nusxalandi.')).catch(()=>toast('Havolani nusxalash imkoni bo‘lmadi.'));else toast('Brauzer nusxalashni qo‘llab-quvvatlamaydi.')}\nfunction viewReflection(id){let x=db.reflections.find(r=>r.id===id);if(!x)return;alert('DARS: '+x.topic+'\\n\\nYaxshi amalga oshdi:\\n'+(x.good||'—')+'\\n\\nTakomillashtirish:\\n'+(x.improve||'—')+'\\n\\nKeyingi harakat:\\n'+(x.next||'—'))}\nfunction removeItem(type,id){if(!confirm('Ushbu yozuvni o‘chirasizmi?'))return;db[type]=db[type].filter(x=>x.id!==id);persist()}
+function renderList(id,arr,kind){let e=document.getElementById(id);if(!arr.length){e.innerHTML='<div class="empty">Hozircha ma’lumot yo‘q.</div>';return}e.className='list';e.innerHTML=arr.map(x=>{let title=x.topic||x.title||'Qayd',meta=x.subject||x.type||x.date||x.note||'';let extra=kind==='lessons'?'<button onclick="openLesson(\''+x.id+'\')">Ochish</button><button onclick="exportOne(\''+x.id+'\')">JSON</button>':kind==='plans'?'<button onclick="editPlan(\''+x.id+'\')">Tahrirlash</button>':kind==='resources'?((x.url&&safeUrl(x.url))?'<button onclick="openResource(\''+x.id+'\')">Ochish</button>':'')+(x.url?'<button onclick="copyResource(\''+x.id+'\')">Havolani nusxalash</button>':''):kind==='reflections'?'<button onclick="viewReflection(\''+x.id+'\')">Ko‘rish</button>':'';return '<div class="item"><div><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></div><div class="actions">'+extra+'<button onclick="removeItem(\''+kind+'\',\''+x.id+'\')">O‘chirish</button></div></div>'}).join('')}
 function openLesson(id){currentDraft=db.lessons.find(x=>x.id===id);if(currentDraft){go('studio');showEditor(currentDraft)}}
 function exportOne(id){let l=db.lessons.find(x=>x.id===id);download(JSON.stringify(l,null,2),'dars-'+id+'.json','application/json')}
 function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}

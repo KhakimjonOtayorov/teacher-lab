@@ -79,3 +79,21 @@ class OrganizationMembership(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     user: Mapped[User] = relationship(back_populates="memberships")
     organization: Mapped[Organization] = relationship(back_populates="memberships")
+
+
+class NotificationStatus(str, enum.Enum):
+    sent = "sent"
+    failed = "failed"
+
+
+class NotificationLog(Base):
+    __tablename__ = "notification_logs"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
+    channel: Mapped[VerificationChannel] = mapped_column(Enum(VerificationChannel), nullable=False, index=True)
+    provider: Mapped[str] = mapped_column(String(40), nullable=False)
+    destination_masked: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[NotificationStatus] = mapped_column(Enum(NotificationStatus), nullable=False, index=True)
+    error_message: Mapped[str | None] = mapped_column(String(500))
+    provider_message_id: Mapped[str | None] = mapped_column(String(160))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)

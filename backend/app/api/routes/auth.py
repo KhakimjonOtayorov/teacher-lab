@@ -73,8 +73,9 @@ def request_verification(
 
     provider = "resend" if channel == VerificationChannel.email else "playmobile"
     masked = destination[:2] + "***" + destination[-4:] if len(destination) > 6 else "***"
+    provider_message_id = None
     try:
-        send_verification_code(channel=channel.value, destination=destination, code=code)
+        provider_message_id = send_verification_code(channel=channel.value, destination=destination, code=code)
     except Exception as exc:
         db.add(NotificationLog(
             user_id=user.id, channel=channel, provider=provider,
@@ -89,6 +90,7 @@ def request_verification(
     db.add(NotificationLog(
         user_id=user.id, channel=channel, provider=provider,
         destination_masked=masked, status=NotificationStatus.sent,
+        provider_message_id=provider_message_id,
     ))
     record = VerificationCode(
         user_id=user.id,

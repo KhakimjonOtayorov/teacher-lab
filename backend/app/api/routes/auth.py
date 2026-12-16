@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db import get_db
-from app.models import User, VerificationChannel, VerificationCode
+from app.models import NotificationLog, NotificationStatus, User, VerificationChannel, VerificationCode
 from app.schemas import (
     LoginIn, RegisterIn, TokenOut, UserOut,
     VerificationConfirmIn, VerificationRequestIn,
@@ -71,14 +71,25 @@ def request_verification(
     destination = destination_for(user, channel)
     code = f"{secrets.randbelow(1_000_000):06d}"
 
+    provider = "resend" if channel == VerificationChannel.email else "playmobile"
+    masked = destination[:2] + "***" + destination[-4:] if len(destination) > 6 else "***"
     try:
         send_verification_code(channel=channel.value, destination=destination, code=code)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
-        # Do not expose provider credentials or raw provider responses to clients.
+        db.add(NotificationLog(
+            user_id=user.id, channel=channel, provider=provider,
+            destination_masked=masked, status=NotificationStatus.failed,
+            error_message=str(exc)[:500],
+        ))
+        db.commit()
+        if isinstance(exc, RuntimeError):
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         raise HTTPException(status_code=502, detail="Tasdiqlash kodi yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring.") from exc
 
+    db.add(NotificationLog(
+        user_id=user.id, channel=channel, provider=provider,
+        destination_masked=masked, status=NotificationStatus.sent,
+    ))
     record = VerificationCode(
         user_id=user.id,
         channel=channel,

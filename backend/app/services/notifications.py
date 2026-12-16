@@ -1,6 +1,7 @@
 """Transactional email and SMS delivery adapters for DARS LAB."""
 
 import httpx
+import uuid
 
 from app.core.config import settings
 
@@ -48,7 +49,7 @@ def _send_sms(destination: str, code: str) -> None:
     payload = {
         "messages": [{
             "recipient": recipient,
-            "message-id": f"darslab{__import__('uuid').uuid4().hex[:12]}",
+            "message-id": f"darslab{uuid.uuid4().hex[:12]}",
             "sms": {
                 "originator": settings.playmobile_originator,
                 "content": {

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     resend_api_url: str = "https://api.resend.com/emails"
 
     sms_provider: str = "playmobile"
+    super_admin_emails: str = ""
     playmobile_username: str = ""
     playmobile_password: str = ""
     playmobile_originator: str = ""

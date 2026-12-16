@@ -73,3 +73,38 @@ def users(
         "active": row.is_active, "email_verified": row.is_email_verified,
         "phone_verified": row.is_phone_verified, "created_at": row.created_at.isoformat(),
     } for row in rows]
+
+
+@router.get("/providers")
+def providers(_: User = Depends(get_super_admin)):
+    from app.core.config import settings
+
+    return {
+        "sms": {
+            "provider": settings.sms_provider,
+            "configured": bool(settings.playmobile_username and settings.playmobile_password and settings.playmobile_originator),
+            "endpoint": settings.playmobile_api_url,
+        },
+        "email": {
+            "provider": settings.email_provider,
+            "configured": bool(settings.resend_api_key and settings.resend_from_email),
+            "endpoint": settings.resend_api_url,
+        },
+        "note": "Configured means credentials are present; it does not confirm provider reachability or message delivery.",
+    }
+
+
+@router.get("/organizations")
+def organizations(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    _: User = Depends(get_super_admin),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(select(Organization).order_by(Organization.created_at.desc()).limit(limit).offset(offset)).all()
+    return [{
+        "id": str(row.id), "name": row.name,
+        "type": row.organization_type.value, "region": row.region,
+        "district": row.district, "created_at": row.created_at.isoformat(),
+        "members": db.scalar(select(func.count(OrganizationMembership.id)).where(OrganizationMembership.organization_id == row.id)) or 0,
+    } for row in rows]

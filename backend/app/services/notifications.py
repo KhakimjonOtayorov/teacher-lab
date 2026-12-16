@@ -6,7 +6,7 @@ import uuid
 from app.core.config import settings
 
 
-def _send_email(destination: str, code: str) -> None:
+def _send_email(destination: str, code: str) -> str | None:
     if not settings.resend_api_key or not settings.resend_from_email:
         raise RuntimeError("Resend sozlamalari to‘liq kiritilmagan (API key va From email).")
 
@@ -31,9 +31,13 @@ def _send_email(destination: str, code: str) -> None:
         timeout=15.0,
     )
     response.raise_for_status()
+    try:
+        return response.json().get('id')
+    except ValueError:
+        return None
 
 
-def _send_sms(destination: str, code: str) -> None:
+def _send_sms(destination: str, code: str) -> str | None:
     if not settings.playmobile_username or not settings.playmobile_password or not settings.playmobile_originator:
         raise RuntimeError("PlayMobile sozlamalari to‘liq kiritilmagan (login, parol va sender ID).")
 
@@ -66,17 +70,16 @@ def _send_sms(destination: str, code: str) -> None:
         timeout=15.0,
     )
     response.raise_for_status()
+    return None
 
 
-def send_verification_code(*, channel: str, destination: str, code: str) -> None:
+def send_verification_code(*, channel: str, destination: str, code: str) -> str | None:
     if channel == "email":
         if settings.email_provider.lower() != "resend":
             raise RuntimeError("Email provayderi Resend sifatida sozlanmagan.")
-        _send_email(destination, code)
-        return
+        return _send_email(destination, code)
     if channel == "phone":
         if settings.sms_provider.lower() != "playmobile":
             raise RuntimeError("SMS provayderi PlayMobile sifatida sozlanmagan.")
-        _send_sms(destination, code)
-        return
+        return _send_sms(destination, code)
     raise RuntimeError("Noma’lum tasdiqlash kanali.")

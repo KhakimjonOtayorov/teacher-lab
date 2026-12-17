@@ -30,7 +30,7 @@ Install dependencies with `npm install`, then run `npm run admin:create`.
 The script prompts for e-mail, login, display name and a hidden password. Use the authorized account details:
 - E-mail: `khakimjonotayorov27@gmail.com`
 - Login: `admin007`
-- Display name: `Khakimjon O‘tayorov`
+- Display name: enter the administrator's confirmed full name when prompted.
 
 Choose a new password of at least 12 characters. The password typed into the prompt is hashed before it is saved.
 

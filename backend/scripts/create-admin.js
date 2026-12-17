@@ -41,6 +41,7 @@ function askHidden(question) {
   const email = (process.env.ADMIN_EMAIL || await ask('Super Admin e-mail: ')).trim().toLowerCase();
   const login = (process.env.ADMIN_LOGIN || await ask('Super Admin login: ')).trim();
   const fullName = (process.env.ADMIN_FULL_NAME || await ask('Ism-familiya: ')).trim();
+  rl.close();
   const password = await askHidden('Yangi kuchli parol (kamida 12 belgi): ');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('E-mail format is invalid.');
   if (!/^[a-zA-Z0-9_.-]{4,40}$/.test(login)) throw new Error('Login format is invalid.');

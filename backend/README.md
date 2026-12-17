@@ -38,6 +38,21 @@ Choose a new password of at least 12 characters. The password typed into the pro
 
 `npm start` starts the API. Health check: `GET /api/health`.
 
+## Render + Neon deployment
+
+The repository root contains `render.yaml`. In Render, create a new Blueprint and connect `darslabuz/dars-lab.uz` on branch `main`. Render reads the Blueprint and creates the Node web service `dars-lab-central-admin`. The service serves both the administrator UI and its API from the same origin.
+
+1. Create a Neon project and database. In the Neon Console, open **Connect**, select the project branch, database and role, and copy the **pooled** connection string (the hostname includes `-pooler`; keep `sslmode=require`).
+2. In Render's Blueprint setup, provide that connection string for the secret `DATABASE_URL`. Do not paste it into GitHub or a chat.
+3. Apply the Blueprint. Render generates `SESSION_SECRET`; the service initializes the administrator tables at startup.
+4. Open the deployed service URL, which is the administrator site and API origin. Health check: `/api/health`.
+5. Create the first Super Admin from the Render service Shell by running `npm run admin:create` in the service's `backend` working directory. Enter the confirmed e-mail `khakimjonotayorov27@gmail.com`, login `admin007`, display name, and a new password of at least 12 characters when prompted. Password input is masked and only its bcrypt hash is stored.
+6. Sign in at the Render service URL. Keep the original GitHub Pages admin URL as a code preview only; it has no backend connection configured.
+
+The current blueprint uses Render's free web-service plan for an initial prototype. Free instances may sleep when idle; choose an appropriate paid plan before relying on continuous production availability. Neon database plan, compute, region and usage limits depend on the project selected in the Neon Console.
+
+Do not share the Neon connection string, Render environment values, session secret, or administrator password in chat. Add and manage them only in the respective service dashboards.
+
 ## API
 
 - `POST /api/auth/login` — JSON: `{ "identifier": "admin007", "email": "khakimjonotayorov27@gmail.com", "password": "..." }`

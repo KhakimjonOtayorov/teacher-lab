@@ -10,7 +10,20 @@
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="login-screen" id="loginScreen">
+ <form class="login-card" id="loginForm">
+  <div class="login-brand"><div class="brandmark">D</div><div><strong style="display:block;color:var(--ink);font-size:17px">DARS LAB</strong><span style="color:var(--muted);font-size:11px">Markaziy boshqaruv tizimi</span></div></div>
+  <h1>Administrator kirishi</h1>
+  <p>Markaziy boshqaruv paneliga kirish</p>
+  <label for="loginIdentifier">Login</label><input id="loginIdentifier" name="login" autocomplete="username" placeholder="Administrator logini" required>
+  <label for="loginEmail">Elektron pochta</label><input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="admin@example.com">
+  <label for="loginPassword">Parol</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parolingiz" required>
+  <button class="btn" id="loginSubmit" type="submit">Demo rejimida ochish</button>
+  <div class="login-error" id="loginError" role="alert"></div>
+  <div class="login-help" id="loginHelp">GitHub Pages demo rejimi: istalgan qiymat bilan kirishingiz mumkin. Bu haqiqiy autentifikatsiya emas; ma’lumotlar faqat shu brauzerda saqlanadi.</div>
+ </form>
+</div>
+<div class="shell" id="adminShell">
 <aside class="side" id="sidebar">
  <div class="brand"><div class="brandmark">D</div><div><strong>DARS LAB</strong><small>Markaziy boshqaruv tizimi</small></div></div>
  <div><div class="nav-label">Boshqaruv</div><nav class="nav" id="nav">

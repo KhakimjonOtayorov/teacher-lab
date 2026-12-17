@@ -7,6 +7,7 @@ const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const path = require('node:path');
 
 const required = ['DATABASE_URL', 'SESSION_SECRET', 'ALLOWED_ORIGINS'];
 for (const key of required) {
@@ -38,6 +39,13 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json({ limit: '20kb' }));
+
+// Serve the separate central-admin frontend from the same origin as this API.
+// This keeps the session cookie first-party and avoids third-party-cookie blocking.
+const adminDirectory = path.resolve(__dirname, '../../admin');
+app.use(express.static(adminDirectory, { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.get('/', (_req, res) => res.sendFile(path.join(adminDirectory, 'index.html')));
+app.get('/admin', (_req, res) => res.redirect('/'));
 app.use(session({
   store: new PgSession({
     pool,
@@ -52,7 +60,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'none',
+    sameSite: 'lax',
     maxAge: 8 * 60 * 60 * 1000,
     ...(process.env.COOKIE_DOMAIN ? { domain: process.env.COOKIE_DOMAIN } : {})
   }
@@ -65,6 +73,14 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Urinishlar soni oshib ketdi. 15 daqiqadan keyin qayta urinib ko‘ring.' }
 });
+
+function requireAllowedOrigin(req, res, next) {
+  const origin = req.get('origin');
+  if (origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ error: 'So‘rov manbasi ruxsat etilmagan.' });
+  }
+  next();
+}
 
 function requireSuperAdmin(req, res, next) {
   if (!req.session.admin || req.session.admin.role !== 'super_admin') {
@@ -93,7 +109,7 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
-app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
+app.post('/api/auth/login', requireAllowedOrigin, loginLimiter, async (req, res, next) => {
   try {
     const { identifier, email, password } = req.body || {};
     const suppliedEmail = String(email || '').trim().toLowerCase();
@@ -144,7 +160,7 @@ app.get('/api/auth/me', requireSuperAdmin, (req, res) => {
   res.json({ authenticated: true, admin: req.session.admin });
 });
 
-app.post('/api/auth/logout', (req, res, next) => {
+app.post('/api/auth/logout', requireAllowedOrigin, (req, res, next) => {
   const adminId = req.session?.admin?.id;
   req.session.destroy(async err => {
     if (err) return next(err);

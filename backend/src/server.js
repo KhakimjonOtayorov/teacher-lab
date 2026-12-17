@@ -8,6 +8,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const required = ['DATABASE_URL', 'SESSION_SECRET', 'ALLOWED_ORIGINS'];
 for (const key of required) {
@@ -189,4 +190,13 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT || 8080);
-app.listen(port, () => console.log(`DARS LAB admin API listening on ${port}`));
+async function start() {
+  const schemaPath = path.resolve(__dirname, '../db/schema.sql');
+  const schema = fs.readFileSync(schemaPath, 'utf8');
+  await pool.query(schema);
+  app.listen(port, () => console.log(`DARS LAB central admin listening on ${port}`));
+}
+start().catch(err => {
+  console.error('Database initialization failed:', err.message);
+  process.exit(1);
+});

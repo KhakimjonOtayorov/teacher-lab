@@ -28,8 +28,8 @@ Run the SQL in `db/schema.sql` against the PostgreSQL database. The session stor
 
 Install dependencies with `npm install`, then run `npm run admin:create`.
 The script prompts for e-mail, login, display name and a hidden password. Use the authorized account details:
-- E-mail: `khakimjonotayorov27@gmail.com`
-- Login: `admin007`
+- E-mail: `admin@example.com`
+- Login: `your-admin-login`
 - Display name: enter the administrator's confirmed full name when prompted.
 
 Choose a new password of at least 12 characters. The password typed into the prompt is hashed before it is saved.
@@ -46,7 +46,7 @@ The repository root contains `render.yaml`. In Render, create a new Blueprint an
 2. In Render's Blueprint setup, provide that connection string for the secret `DATABASE_URL`. Do not paste it into GitHub or a chat.
 3. Apply the Blueprint. Render generates `SESSION_SECRET`; the service initializes the administrator tables at startup.
 4. Open the deployed service URL, which is the administrator site and API origin. Health check: `/api/health`.
-5. Create the first Super Admin from the Render service Shell by running `npm run admin:create` in the service's `backend` working directory. Enter the confirmed e-mail `khakimjonotayorov27@gmail.com`, login `admin007`, display name, and a new password of at least 12 characters when prompted. Password input is masked and only its bcrypt hash is stored.
+5. Create the first Super Admin from the Render service Shell by running `npm run admin:create` in the service's `backend` working directory. Enter the confirmed e-mail `admin@example.com`, login `your-admin-login`, display name, and a new password of at least 12 characters when prompted. Password input is masked and only its bcrypt hash is stored.
 6. Sign in at the Render service URL. Keep the original GitHub Pages admin URL as a code preview only; it has no backend connection configured.
 
 The current blueprint uses Render's free web-service plan for an initial prototype. Free instances may sleep when idle; choose an appropriate paid plan before relying on continuous production availability. Neon database plan, compute, region and usage limits depend on the project selected in the Neon Console.
@@ -55,7 +55,7 @@ Do not share the Neon connection string, Render environment values, session secr
 
 ## API
 
-- `POST /api/auth/login` — JSON: `{ "identifier": "admin007", "email": "khakimjonotayorov27@gmail.com", "password": "..." }`
+- `POST /api/auth/login` — JSON: `{ "identifier": "your-admin-login", "email": "admin@example.com", "password": "..." }`
 - `GET /api/auth/me` — current session.
 - `POST /api/auth/logout` — end session.
 - `GET /api/admin/summary` — protected Super Admin endpoint.
